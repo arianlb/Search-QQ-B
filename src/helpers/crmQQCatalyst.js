@@ -30,7 +30,7 @@ const agents = [
 ];
 
 const insertContact = async (contactData) => {
-  const cleanPhoneNumber = contactData.Phone.replace(/\D/g, "");
+  const cleanPhoneNumber = formatPhoneNumber(contactData.Phone);
   const contactExistsId = await search(cleanPhoneNumber);
 
   if (contactExistsId === 0) {
@@ -125,7 +125,7 @@ const insertNotes = async (noteData) => {
 
 const getContactIdForNotes = async (contactData) => {
   const contactId = contactData.QQID;
-  const phoneNumber = contactData.Phone.replace(/\D/g, "");
+  const phoneNumber = formatPhoneNumber(contactData.Phone);
   const [contact89, contact117] = await Promise.all([
     qqCatalystRequestSearch(phoneNumber, 89),
     qqCatalystRequestSearch(phoneNumber, 117),
@@ -170,6 +170,18 @@ const getAgentId = (agentName) => {
   return agent
     ? { agentId: agent[1], officeId: agent[2] }
     : { agentId: 2, officeId: 1 };
+};
+
+const formatPhoneNumber = (phone) => {
+  if (!phone) {
+    return "";
+  }
+
+  const cleanedPhone = phone.replace(/\D/g, "");
+  if (cleanedPhone.length > 10 && cleanedPhone.startsWith("1")) {
+    return cleanedPhone.substring(1);
+  }
+  return cleanedPhone;
 };
 
 const formatName = (name) => name?.trim() || "Unknown";
