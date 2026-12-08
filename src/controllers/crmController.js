@@ -12,10 +12,10 @@ const insert = async (req, res) => {
   try {
     const result = await insertContact(req.body);
 
-    if (result && result.EntityID === 0) {
+    if (result && result.qqId === 0) {
       return res.status(400).json({ message: result.ErrorMessage });
     }
-    res.status(200).json({ qqId: result.EntityID });
+    res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

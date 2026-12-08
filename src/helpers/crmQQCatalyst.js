@@ -31,9 +31,9 @@ const agents = [
 
 const insertContact = async (contactData) => {
   const cleanPhoneNumber = formatPhoneNumber(contactData.Phone);
-  const contactExistsId = await search(cleanPhoneNumber);
+  const contactExists = await getContactIdAndName(contactData);
 
-  if (contactExistsId === 0) {
+  if (contactExists.EntityId === 0) {
     const { agentId, officeId } = getAgentId(contactData.AgentName);
     const contactPayload = {
       FirstName: formatName(contactData.FirstName),
@@ -50,35 +50,64 @@ const insertContact = async (contactData) => {
     if (officeId === 18437) {
       const result = await qqCatalystInsertContact(contactPayload, 89);
       if (result) {
-        await setSource(contactData.Source, contactData.Marketing, 89, result.EntityID);
+        await setSource(
+          contactData.Source,
+          contactData.Marketing,
+          89,
+          result.EntityID,
+        );
       }
-      return result;
+      return {
+        qqId: result.EntityID,
+        firstName: contactPayload.FirstName,
+        lastName: contactPayload.LastName,
+      };
     } else if (officeId === 1) {
       const result = await qqCatalystInsertContact(contactPayload, 117);
       if (result) {
-        await setSource(contactData.Source, contactData.Marketing, 117, result.EntityID);
+        await setSource(
+          contactData.Source,
+          contactData.Marketing,
+          117,
+          result.EntityID,
+        );
       }
-      return result;
+      return {
+        qqId: result.EntityID,
+        firstName: contactPayload.FirstName,
+        lastName: contactPayload.LastName,
+      };
     }
 
-    return { EntityID: 0, ErrorMessage: "office ID not found." };
+    return { qqId: 0, ErrorMessage: "office ID not found." };
   }
 
-  return { EntityID: contactExistsId, ErrorMessage: "Contact already exists." };
+  return {
+    qqId: contactExists.EntityId,
+    firstName: contactExists.FirstName,
+    lastName: contactExists.LastName,
+  };
 };
 
 // Este codigo hay que arreglarlo!!!
 const setSource = async (source, marketing, office, contactId) => {
-  
   if (marketing === "S") {
     const sourceMapping = [
-      ['email', 49, 19],
-      ['whatsapp', 65, 32],
-      ['call', 62, 31],
+      ["email", 49, 19],
+      ["whatsapp", 65, 32],
+      ["call", 62, 31],
     ];
-    
-    const sourceEntry = sourceMapping.find(([src]) => src === source) || ['referral', 55, 25];  
-    return qqCatalystSetSource(contactId, office === 89 ? sourceEntry[1] : sourceEntry[2], office);
+
+    const sourceEntry = sourceMapping.find(([src]) => src === source) || [
+      "referral",
+      55,
+      25,
+    ];
+    return qqCatalystSetSource(
+      contactId,
+      office === 89 ? sourceEntry[1] : sourceEntry[2],
+      office,
+    );
   }
 
   if (source === "email") {
@@ -86,10 +115,10 @@ const setSource = async (source, marketing, office, contactId) => {
   } else {
     return qqCatalystSetSource(contactId, office === 89 ? 84 : 35, office);
   }
-}
+};
 
 const getNotes = async (contactData) => {
-  const contact = await getContactIdForNotes(contactData);
+  const contact = await getContactIdAndName(contactData);
   if (
     contact.EntityId !== 0 &&
     (contact.Office === 89 || contact.Office === 117)
@@ -105,7 +134,7 @@ const getNotes = async (contactData) => {
 };
 
 const insertNotes = async (noteData) => {
-  const contact = await getContactIdForNotes(noteData);
+  const contact = await getContactIdAndName(noteData);
   const notePayload = {
     AssignedContactId: contact.EntityId,
     Comment: formatText(noteData.Comment),
@@ -123,7 +152,7 @@ const insertNotes = async (noteData) => {
   };
 };
 
-const getContactIdForNotes = async (contactData) => {
+const getContactIdAndName = async (contactData) => {
   const contactId = contactData.QQID;
   const phoneNumber = formatPhoneNumber(contactData.Phone);
   const [contact89, contact117] = await Promise.all([
@@ -132,37 +161,29 @@ const getContactIdForNotes = async (contactData) => {
   ]);
 
   if (contact89.length > 0) {
-    const { EntityId } = contact89.find(
-      ({ EntityId }) => EntityId === contactId,
-    ) || { EntityId: contact89[0].EntityId };
-    return { EntityId, Office: 89 };
+    const contact =
+      contact89.find(({ EntityId }) => EntityId === contactId) || contact89[0];
+    return {
+      EntityId: contact.EntityId,
+      FirstName: contact.ContactName.split(" ")[0],
+      LastName: contact.ContactName.split(" ").slice(1).join(" "),
+      Office: 89,
+    };
   }
 
   if (contact117.length > 0) {
-    const { EntityId } = contact117.find(
-      ({ EntityId }) => EntityId === contactId,
-    ) || { EntityId: contact117[0].EntityId };
-    return { EntityId, Office: 117 };
+    const contact =
+      contact117.find(({ EntityId }) => EntityId === contactId) ||
+      contact117[0];
+    return {
+      EntityId: contact.EntityId,
+      FirstName: contact.ContactName.split(" ")[0],
+      LastName: contact.ContactName.split(" ").slice(1).join(" "),
+      Office: 117,
+    };
   }
 
-  return { EntityId: 0, Office: null };
-};
-
-const search = async (phoneNumber) => {
-  const [sebanda89, sebanda117] = await Promise.all([
-    qqCatalystRequestSearch(phoneNumber, 89),
-    qqCatalystRequestSearch(phoneNumber, 117),
-  ]);
-
-  if (sebanda89.length > 0) {
-    return sebanda89[0].EntityId;
-  }
-
-  if (sebanda117.length > 0) {
-    return sebanda117[0].EntityId;
-  }
-
-  return 0;
+  return { EntityId: 0, FirstName: null, LastName: null, Office: null };
 };
 
 const getAgentId = (agentName) => {
@@ -233,7 +254,11 @@ const getPhoneListByOffice = async (office) => {
   const policies = await getPolicies(office);
   const phoneList = [];
   for (const policy of policies) {
-    if (policy.Status === "A" && policy.CreatedOn.substring(0, 10) === policy.DateLastModified.substring(0, 10)) {
+    if (
+      policy.Status === "A" &&
+      policy.CreatedOn.substring(0, 10) ===
+        policy.DateLastModified.substring(0, 10)
+    ) {
       const phone = await getContactPhone(policy.CustomerId, office);
       if (phone) {
         phoneList.push(phone.length > 10 ? "+" + phone : phone);
