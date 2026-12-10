@@ -160,25 +160,45 @@ const getContactIdAndName = async (contactData) => {
     qqCatalystRequestSearch(phoneNumber, 117),
   ]);
 
+  if (contactId) {
+    if (contact89.length > 0) {
+      const contact = contact89.find(({ EntityId }) => EntityId === contactId);
+      if (contact) {
+        return {
+          EntityId: contact.EntityId,
+          FirstName: contact.ContactName.split(" ")[0],
+          LastName: contact.ContactName.split(" ").slice(1).join(" "),
+          Office: 89,
+        };
+      }
+    }
+    if (contact117.length > 0) {
+      const contact = contact117.find(({ EntityId }) => EntityId === contactId);
+      if (contact) {
+        return {
+          EntityId: contact.EntityId,
+          FirstName: contact.ContactName.split(" ")[0],
+          LastName: contact.ContactName.split(" ").slice(1).join(" "),
+          Office: 117,
+        };
+      }
+    }
+  }
+
   if (contact89.length > 0) {
-    const contact =
-      contact89.find(({ EntityId }) => EntityId === contactId) || contact89[0];
     return {
-      EntityId: contact.EntityId,
-      FirstName: contact.ContactName.split(" ")[0],
-      LastName: contact.ContactName.split(" ").slice(1).join(" "),
+      EntityId: contact89[0].EntityId,
+      FirstName: contact89[0].ContactName.split(" ")[0],
+      LastName: contact89[0].ContactName.split(" ").slice(1).join(" "),
       Office: 89,
     };
   }
 
   if (contact117.length > 0) {
-    const contact =
-      contact117.find(({ EntityId }) => EntityId === contactId) ||
-      contact117[0];
     return {
-      EntityId: contact.EntityId,
-      FirstName: contact.ContactName.split(" ")[0],
-      LastName: contact.ContactName.split(" ").slice(1).join(" "),
+      EntityId: contact117[0].EntityId,
+      FirstName: contact117[0].ContactName.split(" ")[0],
+      LastName: contact117[0].ContactName.split(" ").slice(1).join(" "),
       Office: 117,
     };
   }
