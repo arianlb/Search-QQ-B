@@ -153,7 +153,7 @@ const insertNotes = async (noteData) => {
 };
 
 const getContactIdAndName = async (contactData) => {
-  const contactId = contactData.QQID;
+  const contactId = contactData.QQID ? parseInt(contactData.QQID, 10) : null;
   const phoneNumber = formatPhoneNumber(contactData.Phone);
   const [contact89, contact117] = await Promise.all([
     qqCatalystRequestSearch(phoneNumber, 89),
