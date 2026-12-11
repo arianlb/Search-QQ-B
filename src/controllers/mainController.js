@@ -4,6 +4,7 @@ const {
   qqCatalystRequestInfo,
   qqCatalystRequestNotes,
 } = require("../helpers/qqcatalyst");
+const { crmRequestSearch } = require("../helpers/crm");
 
 const search = async (req, res) => {
   try {
@@ -53,9 +54,22 @@ const notes = async (req, res) => {
   }
 };
 
+const searchCrm = async (req, res) => {
+  try {
+    const [trustCrm, safeCrm] = await Promise.all([
+      crmRequestSearch(req.body.criteria, "T"),
+      crmRequestSearch(req.body.criteria, "S"),
+    ]);
+    res.status(200).json({ trustCrm, safeCrm });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   search,
   policies,
   info,
   notes,
+  searchCrm
 };
