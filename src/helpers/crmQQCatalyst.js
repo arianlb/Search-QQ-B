@@ -6,6 +6,7 @@ const {
   qqCatalystGetRequest,
   qqCatalystSetSource,
 } = require("./qqcatalyst");
+const { crmClearNotes } = require("./crm");
 
 const agents = [
   ["Valery Romero", 37419, 18437],
@@ -123,10 +124,10 @@ const getNotes = async (contactData) => {
     contact.EntityId !== 0 &&
     (contact.Office === 89 || contact.Office === 117)
   ) {
-    const notes = await qqCatalystRequestNotes(
-      contact.EntityId,
-      contact.Office,
-    );
+    const [notes] = await Promise.all([
+      qqCatalystRequestNotes(contact.EntityId, contact.Office),
+      crmClearNotes(contactData.CrmContactId, contactData.CrmLocationId),
+    ]);
     return formatNotes(notes);
   }
 

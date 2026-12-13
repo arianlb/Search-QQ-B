@@ -31,6 +31,54 @@ const crmRequestSearch = async (criteria, account) => {
     }
 };
 
+const crmClearNotes = async (contactId, locationId) => {
+  if (contactId && locationId) {
+    const account = locationId === locationIdT ? "T" : "S";
+    let notes = [];
+    
+    const headers = {
+      "Content-Type": "application/json",
+      "Version": "v3",
+      Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
+    };
+  
+    try {
+      const response = await axios.get(
+        `https://services.leadconnectorhq.com/contacts/${contactId}/notes`,
+        { headers }
+      );
+      notes = response.data.notes;
+    } catch (error) {
+      throw new Error("Failed to clear notes from CRM");
+    }
+
+    for (const note of notes) {
+      if (note.title === "Notas de QQCatalyst") {
+        await crmDeleteNote(contactId, note.id, account);
+      }
+    }
+  }
+};
+
+const crmDeleteNote = async (contactId, noteId, account) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Version": "v3",
+    Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
+  };
+
+  try {
+    const response = await axios.delete(
+      `https://services.leadconnectorhq.com/contacts/${contactId}/notes/${noteId}`,
+      { headers }
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error("Failed to delete note from CRM");
+  }
+};
+
 module.exports = {
   crmRequestSearch,
+  crmClearNotes,
 };
