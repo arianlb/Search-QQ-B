@@ -78,7 +78,46 @@ const crmDeleteNote = async (contactId, noteId, account) => {
   }
 };
 
+const crmSetUsersPermission = async (usersId, assignedDataOnly, account) => {
+  if (!Array.isArray(usersId)) {
+    usersId = [usersId];
+  }
+  let results = [];
+  for (const userId of usersId) {
+    if (userId) {
+      results.push(setUserPermission(userId, assignedDataOnly, account));
+    }
+  }
+  return Promise.all(results);
+}
+
+const setUserPermission = async (userId, assignedDataOnly, account = "T") => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Version": "v3",
+    Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
+  };
+
+  const payload = {
+    permissions: {
+      assignedDataOnly: assignedDataOnly,
+    },
+  };
+
+  try {
+    const response = await axios.put(
+      `https://services.leadconnectorhq.com/users/${userId}`,
+      payload,
+      { headers }
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error("Failed to set user permission in CRM");
+  }
+};
+
 module.exports = {
   crmRequestSearch,
   crmClearNotes,
+  crmSetUsersPermission
 };

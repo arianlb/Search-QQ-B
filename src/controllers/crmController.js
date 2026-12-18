@@ -1,4 +1,5 @@
 const { insertContact, getNotes, insertNotes, getPhoneList } = require("../helpers/crmQQCatalyst");
+const { crmSetUsersPermission } = require("../helpers/crm");
 
 const insert = async (req, res) => {
   const authHeader = req.headers.authorization;
@@ -72,9 +73,28 @@ const getPhoneListController = async (req, res) => {
   }
 };
 
+const setUsersPermissionController = async (req, res) => {
+  const authHeader = req.headers.authorization;
+
+  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+    return res.status(401).json({
+      error: "Unauthorized",
+    });
+  }
+
+  try {
+    const { UsersId, AssignedDataOnly, Account } = req.body;
+    const result = await crmSetUsersPermission(UsersId, AssignedDataOnly, Account);
+    res.status(200).json(result);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   insert,
   getNotesController,
   insertNotesController,
-  getPhoneListController
+  getPhoneListController,
+  setUsersPermissionController,
 };
