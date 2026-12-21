@@ -175,7 +175,6 @@ const setUserPermission = async (userId, assignedDataOnly, account = "T") => {
       "opportunities.write",
       "opportunities/bulkActions.write",
       "opportunities/leadValue.readonly",
-      "products/collection.write",
       "reporting/adwords.readonly",
       "reporting/agent.readonly",
       "reporting/facebookAds.readonly",
