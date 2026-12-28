@@ -1,10 +1,16 @@
-const { insertContact, getNotes, insertNotes, getPhoneList } = require("../helpers/crmQQCatalyst");
+const {
+  insertContact,
+  getNotes,
+  insertNotes,
+  getPhoneList,
+} = require("../helpers/crmQQCatalyst");
 const { crmSetUsersPermission } = require("../helpers/crm");
 
 const insert = async (req, res) => {
   const authHeader = req.headers.authorization;
+  const secret = process.env.GHL_WEBHOOK_SECRET;
 
-  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
     return res.status(401).json({
       error: "Unauthorized",
     });
@@ -24,8 +30,9 @@ const insert = async (req, res) => {
 
 const getNotesController = async (req, res) => {
   const authHeader = req.headers.authorization;
+  const secret = process.env.GHL_WEBHOOK_SECRET;
 
-  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
     return res.status(401).json({
       error: "Unauthorized",
     });
@@ -41,8 +48,9 @@ const getNotesController = async (req, res) => {
 
 const insertNotesController = async (req, res) => {
   const authHeader = req.headers.authorization;
+  const secret = process.env.GHL_WEBHOOK_SECRET;
 
-  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
     return res.status(401).json({
       error: "Unauthorized",
     });
@@ -58,8 +66,9 @@ const insertNotesController = async (req, res) => {
 
 const getPhoneListController = async (req, res) => {
   const authHeader = req.headers.authorization;
-
-  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+  const secret = process.env.GHL_WEBHOOK_SECRET;
+  
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
     return res.status(401).json({
       error: "Unauthorized",
     });
@@ -75,8 +84,9 @@ const getPhoneListController = async (req, res) => {
 
 const setUsersPermissionController = async (req, res) => {
   const authHeader = req.headers.authorization;
+  const secret = process.env.GHL_WEBHOOK_SECRET;
 
-  if (authHeader !== `Bearer ${process.env.GHL_WEBHOOK_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
     return res.status(401).json({
       error: "Unauthorized",
     });
@@ -84,7 +94,11 @@ const setUsersPermissionController = async (req, res) => {
 
   try {
     const { UsersId, AssignedDataOnly, Account } = req.body;
-    const result = await crmSetUsersPermission(UsersId, AssignedDataOnly, Account);
+    const result = await crmSetUsersPermission(
+      UsersId,
+      AssignedDataOnly,
+      Account,
+    );
     res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });
