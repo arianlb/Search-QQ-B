@@ -8,7 +8,7 @@ const crmRequestSearch = async (criteria, account) => {
 
   const headers = {
     "Content-Type": "application/json",
-    "Version": "v3",
+    "Version": "v4",
     Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
   };
 
@@ -35,16 +35,25 @@ const crmClearNotes = async (contactId, locationId) => {
   if (contactId && locationId) {
     const account = locationId === locationIdT ? "T" : "S";
     let notes = [];
+    const payload = {
+      relations: [
+        {
+          objectKey: "contact",
+          recordId: contactId
+        }
+      ],
+    };
     
     const headers = {
       "Content-Type": "application/json",
-      "Version": "v3",
+      "Version": "v4",
       Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
     };
   
     try {
-      const response = await axios.get(
-        `https://services.leadconnectorhq.com/contacts/${contactId}/notes`,
+      const response = await axios.post(
+        'https://services.leadconnectorhq.com/notes/search',
+        payload,
         { headers }
       );
       notes = response.data.notes;
@@ -54,27 +63,58 @@ const crmClearNotes = async (contactId, locationId) => {
 
     for (const note of notes) {
       if (note.title === "Notas de QQCatalyst") {
-        await crmDeleteNote(contactId, note.id, account);
+        await crmDeleteNote(note.id, account);
       }
     }
   }
 };
 
-const crmDeleteNote = async (contactId, noteId, account) => {
+const crmDeleteNote = async (noteId, account) => {
   const headers = {
     "Content-Type": "application/json",
-    "Version": "v3",
+    "Version": "v4",
     Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
   };
 
   try {
     const response = await axios.delete(
-      `https://services.leadconnectorhq.com/contacts/${contactId}/notes/${noteId}`,
+      `https://services.leadconnectorhq.com/notes/${noteId}`,
       { headers }
     );
     return response.data;
   } catch (error) {
     throw new Error("Failed to delete note from CRM");
+  }
+};
+
+const crmInsertNote = async (contactId, note, locationId) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Version": "v4",
+    Authorization: `Bearer ${locationId === locationIdT ? tokenT : tokenS}`,
+  };
+
+  const notePayload = {
+    body: note,
+    relations: [
+      {
+        objectKey: "contact",
+        recordId: contactId
+      }
+    ],
+    title: "Notas de QQCatalyst",
+    color: "#CFF9FE",
+  };
+
+  try {
+    const response = await axios.post(
+      "https://services.leadconnectorhq.com/notes/",
+      notePayload,
+      { headers }
+    );
+    return response.data.id;
+  } catch (error) {
+    throw new Error("Failed to insert note into CRM");
   }
 };
 
@@ -94,7 +134,7 @@ const crmSetUsersPermission = async (usersId, assignedDataOnly, account) => {
 const setUserPermission = async (userId, assignedDataOnly, account = "T") => {
   const headers = {
     "Content-Type": "application/json",
-    "Version": "v3",
+    "Version": "v4",
     Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
   };
 
@@ -203,5 +243,6 @@ const setUserPermission = async (userId, assignedDataOnly, account = "T") => {
 module.exports = {
   crmRequestSearch,
   crmClearNotes,
+  crmInsertNote,
   crmSetUsersPermission
 };

@@ -39,8 +39,8 @@ const getNotesController = async (req, res) => {
   }
 
   try {
-    const result = await getNotes(req.body);
-    res.status(200).json({ notes: result, totalNotes: result.length });
+    const result = await getNotes(req.body.customData);
+    res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -57,7 +57,7 @@ const insertNotesController = async (req, res) => {
   }
 
   try {
-    const result = await insertNotes(req.body);
+    const result = await insertNotes(req.body.customData);
     res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });

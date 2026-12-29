@@ -6,7 +6,7 @@ const {
   qqCatalystGetRequest,
   qqCatalystSetSource,
 } = require("./qqcatalyst");
-const { crmClearNotes } = require("./crm");
+const { crmClearNotes, crmInsertNote } = require("./crm");
 
 const agents = [
   ["Valery Romero", 37419, 18437],
@@ -128,10 +128,17 @@ const getNotes = async (contactData) => {
       qqCatalystRequestNotes(contact.EntityId, contact.Office),
       crmClearNotes(contactData.CrmContactId, contactData.CrmLocationId),
     ]);
-    return formatNotes(notes);
+    if (!notes || notes.length === 0) {
+      return "No notes found for this contact.";
+    }
+    return crmInsertNote(
+      contactData.CrmContactId,
+      makeOneNote(notes),
+      contactData.CrmLocationId,
+    );
   }
 
-  return [];
+  return "Contact not found for retrieving notes.";
 };
 
 const insertNotes = async (noteData) => {
@@ -235,14 +242,12 @@ const formatText = (note) => {
   return note.replace(/\\n/g, "\n").replace(/\\r/g, "\r").replace(/\\t/g, "\t");
 };
 
-const formatNotes = (notes) => {
-  if (!notes || notes.length === 0) {
-    return [];
+const makeOneNote = (notes) => {
+  let combinedNotes = "";
+  for (const note of notes) {
+    combinedNotes += `• ${note.Comment}\n-Created By: ${note.CreatedBy}\n-Created Date: ${note.CreatedOn.substring(0, 10)}\n\n`;
   }
-
-  return notes.map((note) => ({
-    noteBody: `${note.Comment}\nCreated By: ${note.CreatedBy}\nCreated Date: ${note.CreatedOn.substring(0, 10)}\n`,
-  }));
+  return combinedNotes;
 };
 
 const getPolicies = async (office) => {
