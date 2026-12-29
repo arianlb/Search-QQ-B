@@ -118,12 +118,11 @@ const crmInsertNote = async (contactId, note, locationId) => {
   }
 };
 
-const crmSetUsersPermission = async (usersId, assignedDataOnly, account) => {
-  if (!Array.isArray(usersId)) {
-    usersId = [usersId];
-  }
+const crmSetUsersPermission = async (usersId, assignedOnly, account) => {
+  const users = usersId.split(" ");
+  const assignedDataOnly = assignedOnly === "true";
   let results = [];
-  for (const userId of usersId) {
+  for (const userId of users) {
     if (userId) {
       results.push(setUserPermission(userId, assignedDataOnly, account));
     }

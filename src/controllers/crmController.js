@@ -93,7 +93,7 @@ const setUsersPermissionController = async (req, res) => {
   }
 
   try {
-    const { UsersId, AssignedDataOnly, Account } = req.body;
+    const { UsersId, AssignedDataOnly, Account } = req.body.customData;
     const result = await crmSetUsersPermission(
       UsersId,
       AssignedDataOnly,
