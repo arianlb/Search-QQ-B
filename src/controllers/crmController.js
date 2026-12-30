@@ -23,7 +23,7 @@ const insert = async (req, res) => {
       return res.status(400).json({ message: result.ErrorMessage });
     }
     
-    await crmUpdateContact(req.body.customData.ContactId, result, req.body.customData.Marketing);
+    await crmUpdateContact(req.body.customData.CrmContactId, result, req.body.customData.Marketing);
     res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });
