@@ -3,6 +3,7 @@ const {
   getNotes,
   insertNotes,
   getPhoneList,
+  addTagSoldToContacts
 } = require("../helpers/crmQQCatalyst");
 const { crmSetUsersPermission } = require("../helpers/crm");
 
@@ -82,6 +83,24 @@ const getPhoneListController = async (req, res) => {
   }
 };
 
+const addTagSoldController = async (req, res) => {
+  const authHeader = req.headers.authorization;
+  const secret = process.env.GHL_WEBHOOK_SECRET;
+  
+  if (authHeader !== `Bearer ${secret}` && authHeader !== secret) {
+    return res.status(401).json({
+      error: "Unauthorized",
+    });
+  }
+
+  try {
+    await addTagSoldToContacts();
+    res.status(200).json({ message: "Tag 'Sold' added to contacts successfully." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 const setUsersPermissionController = async (req, res) => {
   const authHeader = req.headers.authorization;
   const secret = process.env.GHL_WEBHOOK_SECRET;
@@ -110,5 +129,6 @@ module.exports = {
   getNotesController,
   insertNotesController,
   getPhoneListController,
+  addTagSoldController,
   setUsersPermissionController,
 };

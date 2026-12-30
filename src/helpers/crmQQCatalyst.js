@@ -6,7 +6,7 @@ const {
   qqCatalystGetRequest,
   qqCatalystSetSource,
 } = require("./qqcatalyst");
-const { crmClearNotes, crmInsertNote } = require("./crm");
+const { crmClearNotes, crmInsertNote, crmAddTagSoldToContacts } = require("./crm");
 
 const agents = [
   ["Valery Romero", 37419, 18437],
@@ -302,9 +302,16 @@ const getPhoneList = async () => {
   return [...phoneList89, ...phoneList117];
 };
 
+const addTagSoldToContacts = async () => {
+  const phoneList = await getPhoneList();
+  const locations = [crmAddTagSoldToContacts(phoneList, "T"), crmAddTagSoldToContacts(phoneList, "S")];
+  return Promise.all(locations);
+}
+
 module.exports = {
   insertContact,
   getNotes,
   insertNotes,
   getPhoneList,
+  addTagSoldToContacts
 };

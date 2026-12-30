@@ -239,9 +239,46 @@ const setUserPermission = async (userId, assignedDataOnly, account = "T") => {
   }
 };
 
+const crmAddTagSoldToContacts = async (phoneList, account) => {
+  for (const phone of phoneList) {
+    try {
+      const contacts = await crmRequestSearch(phone, account);
+      for (const contact of contacts) {
+        await addTag(contact.id, "sold", account);
+      }
+    } catch (error) {
+      throw new Error(`Failed to add tag to contact with phone ${phone}:`);
+    }
+  }
+};
+
+const addTag = async (contactId, tagName, account) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Version": "v4",
+    Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
+  };
+
+  const payload = {
+    tags: [tagName]
+  };
+
+  try {
+    const response = await axios.post(
+      `https://services.leadconnectorhq.com/contacts/${contactId}/tags`,
+      payload,
+      { headers }
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error("Failed to add tag to contact in CRM");
+  }
+};
+
 module.exports = {
   crmRequestSearch,
   crmClearNotes,
   crmInsertNote,
-  crmSetUsersPermission
+  crmSetUsersPermission,
+  crmAddTagSoldToContacts
 };
