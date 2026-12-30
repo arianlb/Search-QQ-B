@@ -5,7 +5,7 @@ const {
   getPhoneList,
   addTagSoldToContacts
 } = require("../helpers/crmQQCatalyst");
-const { crmSetUsersPermission } = require("../helpers/crm");
+const { crmSetUsersPermission, crmUpdateContact } = require("../helpers/crm");
 
 const insert = async (req, res) => {
   const authHeader = req.headers.authorization;
@@ -18,11 +18,12 @@ const insert = async (req, res) => {
   }
 
   try {
-    const result = await insertContact(req.body);
-
+    const result = await insertContact(req.body.customData);
     if (result && result.qqId === 0) {
       return res.status(400).json({ message: result.ErrorMessage });
     }
+    
+    await crmUpdateContact(req.body.customData.ContactId, result, req.body.customData.Marketing);
     res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -275,10 +275,42 @@ const addTag = async (contactId, tagName, account) => {
   }
 };
 
+const crmUpdateContact = async (contactId, contactData, account) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Version": "v4",
+    Authorization: `Bearer ${account === "T" ? tokenT : tokenS}`,
+  };
+
+  const payload = {
+    firstName: contactData.firstName,
+    lastName: contactData.lastName,
+    customFields: [
+      {
+        key: "qq_id",
+        fieldValue: contactData.qqId || ""
+      }
+    ]
+  };
+
+  try {
+    const response = await axios.patch(
+      `https://services.leadconnectorhq.com/contacts/${contactId}`,
+      payload,
+      { headers }
+    );
+    await addTag(contactId, "qqcatalyst", account);
+    return response.data.traceId;
+  } catch (error) {
+    throw new Error("Failed to update contact in CRM");
+  }
+};
+
 module.exports = {
   crmRequestSearch,
   crmClearNotes,
   crmInsertNote,
   crmSetUsersPermission,
-  crmAddTagSoldToContacts
+  crmAddTagSoldToContacts,
+  crmUpdateContact
 };
