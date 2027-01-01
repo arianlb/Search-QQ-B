@@ -162,6 +162,9 @@ const insertNotes = async (noteData) => {
 
 const getContactIdAndName = async (contactData) => {
   const contactId = contactData.QQID ? parseInt(contactData.QQID, 10) : null;
+  if (contactId) {
+    return getContactNameById(contactId);
+  }
   const phoneNumber = formatPhoneNumber(contactData.Phone);
   const [contact89, contact117] = await Promise.all([
     qqCatalystRequestSearch(phoneNumber, 89),
@@ -213,6 +216,30 @@ const getContactIdAndName = async (contactData) => {
 
   return { EntityId: 0, FirstName: null, LastName: null, Office: null };
 };
+
+const getContactNameById = async (contactId) => {
+  const [contact89, contact117] = await Promise.all([
+    getContactById(contactId, 89),
+    getContactById(contactId, 117),
+  ]);
+  if (contact89) {
+    return {
+      EntityId: contactId,
+      FirstName: contact89.FirstName,
+      LastName: contact89.LastName,
+      Office: 89,
+    };
+  }
+  if (contact117) {
+    return {
+      EntityId: contactId,
+      FirstName: contact117.FirstName,
+      LastName: contact117.LastName,
+      Office: 117,
+    };
+  }
+  return { EntityId: 0, FirstName: null, LastName: null, Office: null };
+}
 
 const getAgentId = (agentName) => {
   const agent = agents.find(([name]) => name === agentName);
@@ -268,12 +295,11 @@ const getPolicies = async (office) => {
   return Data;
 };
 
-const getContactPhone = async (contactId, office) => {
-  const { Phone } = await qqCatalystGetRequest(
+const getContactById = async (contactId, office) => {
+  return qqCatalystGetRequest(
     `https://api.qqcatalyst.com/v1/Contacts/${contactId}/ContactSummaryDTO`,
     office,
   );
-  return Phone;
 };
 
 const getPhoneListByOffice = async (office) => {
@@ -285,9 +311,9 @@ const getPhoneListByOffice = async (office) => {
       policy.CreatedOn.substring(0, 10) ===
         policy.DateLastModified.substring(0, 10)
     ) {
-      const phone = await getContactPhone(policy.CustomerId, office);
-      if (phone) {
-        phoneList.push(phone.length > 10 ? "+" + phone : phone);
+      const { Phone } = await getContactById(policy.CustomerId, office);
+      if (Phone) {
+        phoneList.push(Phone.length > 10 ? "+" + Phone : Phone);
       }
     }
   }
