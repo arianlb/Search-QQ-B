@@ -1,4 +1,8 @@
 const axios = require("axios");
+let accessToken89;
+let accessToken117;
+let tokenExpired89 = false;
+let tokenExpired117 = false;
 
 const getAccessToken89 = async () => {
   const params = new URLSearchParams();
@@ -50,11 +54,47 @@ const getAccessToken117 = async () => {
   }
 };
 
-const getAccessToken = async (office) => {
+const getAccessToken = async (office, update) => {
   if (office === 89) {
-    return getAccessToken89();
-  } else if (office === 117) {
-    return getAccessToken117();
+    if (tokenExpired89) {
+      await new Promise((resolve) => setTimeout(resolve, 45000));
+      return accessToken89;
+    }
+    if (accessToken89 && !update) {
+      return accessToken89;
+    }
+    if (accessToken89 && update) {
+      tokenExpired89 = true;
+      await new Promise((resolve) => setTimeout(resolve, 45000));
+      accessToken89 = await getAccessToken89();
+      tokenExpired89 = false;
+    } else if (!accessToken89) {
+      tokenExpired89 = true;
+      accessToken89 = await getAccessToken89();
+      tokenExpired89 = false;
+    }
+    return accessToken89;
+  } 
+  
+  if (office === 117) {
+    if (tokenExpired117) {
+      await new Promise((resolve) => setTimeout(resolve, 45000));
+      return accessToken117;
+    }
+    if (accessToken117 && !update) {
+      return accessToken117;
+    }
+    if (accessToken117 && update) {
+      tokenExpired117 = true;
+      await new Promise((resolve) => setTimeout(resolve, 45000));
+      accessToken117 = await getAccessToken117();
+      tokenExpired117 = false;
+    } else if (!accessToken117) {
+      tokenExpired117 = true;
+      accessToken117 = await getAccessToken117();
+      tokenExpired117 = false;
+    }
+    return accessToken117;
   } else {
     return null; // or throw an error if the office is not recognized
   }

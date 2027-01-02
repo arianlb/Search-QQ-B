@@ -1,13 +1,11 @@
 const axios = require("axios");
 const { getAccessToken } = require("./accessToken");
-let accessToken89;
-let accessToken117;
 
 const qqCatalystRequestSearch = async (criteria, office) => {
   if (!criteria || !office) {
     return [];
   }
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
   const locationID = office === 89 ? 18437 : 1;
 
   const headers = {
@@ -23,8 +21,7 @@ const qqCatalystRequestSearch = async (criteria, office) => {
     return response.data.Contacts;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       
       try {
@@ -43,7 +40,7 @@ const qqCatalystRequestSearch = async (criteria, office) => {
 };
 
 const qqCatalystRequestPolicies = async (customerId, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
 
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -58,8 +55,7 @@ const qqCatalystRequestPolicies = async (customerId, office) => {
     return response.data.Data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.get(
@@ -77,7 +73,7 @@ const qqCatalystRequestPolicies = async (customerId, office) => {
 };
 
 const qqCatalystRequestInfo = async (contactId, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
 
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -92,8 +88,7 @@ const qqCatalystRequestInfo = async (contactId, office) => {
     return response.data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.get(
@@ -111,7 +106,7 @@ const qqCatalystRequestInfo = async (contactId, office) => {
 };
 
 const qqCatalystRequestNotes = async (contactId, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
 
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -126,8 +121,7 @@ const qqCatalystRequestNotes = async (contactId, office) => {
     return response.data.Data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.get(
@@ -145,7 +139,7 @@ const qqCatalystRequestNotes = async (contactId, office) => {
 };
 
 const qqCatalystInsertContact = async (contactPayload, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
 
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -163,8 +157,7 @@ const qqCatalystInsertContact = async (contactPayload, office) => {
     return response.data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.put(
@@ -187,7 +180,7 @@ const qqCatalystInsertContact = async (contactPayload, office) => {
 };
 
 const qqCatalystInsertNotes = async (notePayload, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
   const headers = {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json",
@@ -204,8 +197,7 @@ const qqCatalystInsertNotes = async (notePayload, office) => {
     return response.data.Result;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.put(
@@ -226,7 +218,7 @@ const qqCatalystInsertNotes = async (notePayload, office) => {
 };
 
 const qqCatalystGetRequest = async (url, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
   const headers = {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json",
@@ -242,8 +234,7 @@ const qqCatalystGetRequest = async (url, office) => {
     return response.data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.get(
@@ -267,7 +258,7 @@ const qqCatalystGetRequest = async (url, office) => {
 };
 
 const qqCatalystSetSource = async (contactId, sourceId, office) => {
-  let token = await getToken(office, false);
+  let token = await getAccessToken(office, false);
   const headers = {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json",
@@ -284,8 +275,7 @@ const qqCatalystSetSource = async (contactId, sourceId, office) => {
     return response.data;
   } catch (error) {
     if (error.status === 401) {
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-      token = await getToken(office, true);
+      token = await getAccessToken(office, true);
       headers.Authorization = `Bearer ${token}`;
       try {
         const response = await axios.put(
@@ -302,21 +292,6 @@ const qqCatalystSetSource = async (contactId, sourceId, office) => {
     }
 
     throw new Error("Failed to set source from QQCatalyst");
-  }
-};
-
-const getToken = async (office, update) => {
-  if (office === 89) {
-    if (!accessToken89 || update) {
-      accessToken89 = await getAccessToken(89);
-    }
-    return accessToken89;
-  }
-  if (office === 117) {
-    if (!accessToken117 || update) {
-      accessToken117 = await getAccessToken(117);
-    }
-    return accessToken117;
   }
 };
 
